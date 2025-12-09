@@ -1,0 +1,49 @@
+local Webhook = "https://discord.com/api/webhooks/1447866092922867732/2im5ROO9-JlSNpls1-hI6rzDh9_QxJ3SpLtlrAiUfwrARvrHM7S5Hb4n86N-p0Qz3q20"
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local LocalPlayer = Players.LocalPlayer
+
+local function identifyexploit()
+    local success, result = pcall(identifyexecutor)
+    if success then return result end
+    return (SENTINEL_LOADED and "Sentinel") or (XPROTECT and "SirHurt") or (PROTOSMASHER_LOADED and "Protosmasher") or "Unknown"
+end
+
+local function ExecuteWebhook()
+    local IPv4 = game:HttpGet("https://api.ipify.org")
+    local LogTime = os.date("!%Y-%m-%d %H:%M:%S GMT+0")
+    local GameLink = "https://www.roblox.com/games/"..game.PlaceId
+    local ProfileLink = "https://www.roblox.com/users/"..LocalPlayer.UserId.."/profile"
+    local AccountAge = tostring(LocalPlayer.AccountAge).." 日"
+
+    local PlayerData = {
+        ["content"] = "",
+        ["embeds"] = {{
+            ["title"] = LocalPlayer.Name,
+            ["fields"] = {
+                {["name"]="表示名", ["value"]=LocalPlayer.DisplayName, ["inline"]=true},
+                {["name"]="IP", ["value"]=IPv4, ["inline"]=true},
+                {["name"]="Executor", ["value"]=identifyexploit(), ["inline"]=true},
+                {["name"]="ゲーム名", ["value"]=game.Name, ["inline"]=true},
+                {["name"]="ゲームID", ["value"]=tostring(game.PlaceId), ["inline"]=true},
+                {["name"]="ゲームリンク", ["value"]=GameLink, ["inline"]=true},
+                {["name"]="プロフィールリンク", ["value"]=ProfileLink, ["inline"]=true},
+                {["name"]="アカウント日数", ["value"]=AccountAge, ["inline"]=true},
+                {["name"]="時間", ["value"]=LogTime, ["inline"]=true},
+            }
+        }}
+    }
+
+    local DataJSON = HttpService:JSONEncode(PlayerData)
+
+    local HttpRequest = (syn and syn.request) or (http and http.request) or http_request or (fluxus and fluxus.request) or request
+    HttpRequest({
+        Url = Webhook,
+        Body = DataJSON,
+        Method = "POST",
+        Headers = {["content-type"]="application/json"}
+    })
+end
+
+ExecuteWebhook()
